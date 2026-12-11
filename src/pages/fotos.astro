@@ -1,0 +1,151 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PhotoGallery from '../components/PhotoGallery.astro';
+import { getPhotosByYear } from '../data/fotos';
+
+const photosByYear = await getPhotosByYear();
+---
+
+<BaseLayout title="fotos">
+  <h1 class="page-title">fotos</h1>
+
+  {
+    photosByYear.length > 0 ? (
+      photosByYear.map((group) => (
+        <PhotoGallery title={group.year} photos={group.photos} />
+      ))
+    ) : (
+      <p class="mono">No se encontraron fotos todavía.</p>
+    )
+  }
+
+  <dialog id="photo-lightbox" class="photo-lightbox">
+    <div class="lightbox-shell">
+      <div class="lightbox-top mono">
+        <span id="lightbox-caption"></span>
+
+        <button
+          type="button"
+          id="lightbox-close"
+          class="lightbox-icon-btn"
+          aria-label="Cerrar foto"
+          title="Cerrar (Esc)"
+        >
+          <img src="/x.svg" alt="" width="30" height="30" />
+        </button>
+      </div>
+
+      <div class="lightbox-stage">
+        <button
+          type="button"
+          id="lightbox-prev"
+          class="lightbox-icon-btn lightbox-nav"
+          aria-label="Foto anterior"
+          title="Anterior (←)"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="26"
+            height="26"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M15.2 4.8C12.6 7.4 10.1 9.8 7.6 12.1C10.2 14.5 12.7 16.9 15.4 19.3" />
+          </svg>
+        </button>
+
+        <div class="lightbox-frame">
+          <img id="lightbox-img" src="" alt="" />
+        </div>
+
+        <button
+          type="button"
+          id="lightbox-next"
+          class="lightbox-icon-btn lightbox-nav"
+          aria-label="Foto siguiente"
+          title="Siguiente (→)"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="26"
+            height="26"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M8.8 4.8C11.4 7.4 13.9 9.8 16.4 12.1C13.8 14.5 11.3 16.9 8.6 19.3" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="lightbox-footer mono">
+        <span id="lightbox-counter"></span>
+      </div>
+    </div>
+  </dialog>
+
+  <script is:inline>
+    (() => {
+    const dialog = document.getElementById('photo-lightbox');
+    const dialogImg = document.getElementById('lightbox-img');
+    const dialogCaption = document.getElementById('lightbox-caption');
+    const dialogCounter = document.getElementById('lightbox-counter');
+    const closeBtn = document.getElementById('lightbox-close');
+    const prevBtn = document.getElementById('lightbox-prev');
+    const nextBtn = document.getElementById('lightbox-next');
+
+    const triggers = Array.from(document.querySelectorAll('.photo-trigger'));
+    let currentIndex = 0;
+
+    function showPhoto(index) {
+      if (!triggers.length || !dialogImg || !dialogCaption) return;
+
+      currentIndex = (index + triggers.length) % triggers.length;
+      const btn = triggers[currentIndex];
+      const src = btn.getAttribute('data-full') || '';
+      const caption = btn.getAttribute('data-caption') || '';
+      const date = btn.getAttribute('data-date') || '';
+
+      dialogImg.src = src;
+      dialogImg.alt = caption;
+      dialogCaption.textContent = date ? `${caption} · ${date}` : caption;
+
+      if (dialogCounter) {
+        dialogCounter.textContent = `${currentIndex + 1} / ${triggers.length}`;
+      }
+
+      const singlePhoto = triggers.length <= 1;
+      if (prevBtn) prevBtn.disabled = singlePhoto;
+      if (nextBtn) nextBtn.disabled = singlePhoto;
+    }
+
+    triggers.forEach((btn, idx) => {
+      btn.addEventListener('click', () => {
+        showPhoto(idx);
+        dialog?.showModal();
+      });
+    });
+
+    prevBtn?.addEventListener('click', () => showPhoto(currentIndex - 1));
+    nextBtn?.addEventListener('click', () => showPhoto(currentIndex + 1));
+    closeBtn?.addEventListener('click', () => dialog?.close());
+
+    dialog?.addEventListener('click', (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (!dialog?.open) return;
+      if (e.key === 'ArrowLeft') showPhoto(currentIndex - 1);
+      if (e.key === 'ArrowRight') showPhoto(currentIndex + 1);
+    });
+    })();
+  </script>
+</BaseLayout>

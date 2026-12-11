@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SocialLinks from '../components/SocialLinks.astro';
+import InfoBlock from '../components/InfoBlock.astro';
+import { estudios, experiencia } from '../data/cv';
 ---
 
 <BaseLayout title="cv · v1cente.j1menez">
@@ -8,8 +10,6 @@ import SocialLinks from '../components/SocialLinks.astro';
 
   <SocialLinks />
 
-  <section class="cv-section">
-    <h2>estudios</h2>
-    <!-- filas de estudios -->
-  </section>
+  <InfoBlock title="Estudios" items={estudios} />
+  <!-- <InfoBlock title="trabajo" items={experiencia} /> -->
 </BaseLayout>

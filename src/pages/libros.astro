@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import InfoBlock from '../components/InfoBlock.astro';
+import { getBooksByYear } from '../data/libros';
+
+const booksByYear = await getBooksByYear();
+---
+
+<BaseLayout title="libros · v1cente.j1menez">
+  <h1 class="page-title">libros</h1>
+
+  {
+    booksByYear.length > 0 ? (
+      booksByYear.map((group) => (
+        <InfoBlock title={group.year} items={group.items} />
+      ))
+    ) : (
+      <p class="mono">No se encontraron libros leídos todavía.</p>
+    )
+  }
+</BaseLayout>

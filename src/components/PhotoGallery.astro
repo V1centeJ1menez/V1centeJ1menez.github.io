@@ -1,0 +1,42 @@
+---
+import type { PhotoItem } from '../data/fotos';
+
+interface Props {
+  title: string;
+  photos: PhotoItem[];
+}
+
+const { title, photos } = Astro.props;
+---
+
+<section class="photo-block">
+  <h2>{title}</h2>
+
+  <div class="photo-masonry">
+    {
+      photos.map((photo) => (
+        <figure class="photo-card">
+          <button
+            type="button"
+            class="photo-trigger"
+            data-full={photo.fullUrl}
+            data-caption={photo.caption}
+            data-date={photo.date}
+            aria-label={`Ampliar foto: ${photo.caption}`}
+          >
+            <img
+              src={photo.thumbUrl}
+              alt={photo.caption}
+              loading="lazy"
+            />
+          </button>
+
+          <figcaption class="photo-meta mono">
+            <span class="photo-caption">{photo.caption}</span>
+            {photo.date && <time>{photo.date}</time>}
+          </figcaption>
+        </figure>
+      ))
+    }
+  </div>
+</section>

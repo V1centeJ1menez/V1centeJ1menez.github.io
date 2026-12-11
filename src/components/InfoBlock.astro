@@ -1,0 +1,57 @@
+---
+export interface InfoItem {
+  period: string;
+  title: string;
+  place?: string;
+  href?: string;
+  description?: string;
+  image?: string;
+}
+
+interface Props {
+  title: string;
+  items: InfoItem[];
+}
+
+const { title, items } = Astro.props;
+---
+
+<section class="info-block">
+  <h2>{title}</h2>
+
+  <div class="info-list">
+    {
+      items.map((item) => (
+        <div class="info-row">
+          <span class="info-date mono">{item.period}</span>
+
+          <div class:list={['info-content', { 'has-image': Boolean(item.image) }]}>
+            {item.image && (
+              <img
+                src={item.image}
+                alt={`Portada de ${item.title}`}
+                class="info-thumb"
+                loading="lazy"
+              />
+            )}
+
+            <div>
+              <div class="info-title-line">
+                {item.href ? (
+                  <a href={item.href} target="_blank" rel="noreferrer">
+                    {item.title}
+                  </a>
+                ) : (
+                  <span class="info-title">{item.title}</span>
+                )}
+                {item.place && <span class="info-place">, {item.place}</span>}
+              </div>
+
+              {item.description && <p class="info-desc">{item.description}</p>}
+            </div>
+          </div>
+        </div>
+      ))
+    }
+  </div>
+</section>

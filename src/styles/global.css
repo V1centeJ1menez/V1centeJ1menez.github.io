@@ -7,7 +7,7 @@
   --text-muted: #52525b;
   --link-color: #0000ee;
   --link-active: #cc0000;
-  --border-color: #d4d4d8;
+  --border-color: #18181b;
   --highlight-bg: #ffbe0b;
   --seam-color: #e11d48;
   --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -69,12 +69,12 @@ mark {
    3. Layout Principal (Sidebar + Main)
    ========================================= */
 .site-wrapper {
-  max-width: 860px;
-  margin: 0 auto 4rem;
-  padding: 2.75rem 1.5rem 0;
+  max-width: 54rem; /* 864px */
+  margin: 0 auto;
+  padding: 4rem 1rem; /* 64px arriba/abajo, 16px a los lados */
   display: grid;
-  grid-template-columns: 185px 1fr;
-  gap: 2.75rem;
+  grid-template-columns: 10rem minmax(0, 1fr); /* 160px sidebar + 624px main */
+  gap: 3rem; /* 48px entre columnas */
   align-items: start;
 }
 
@@ -92,7 +92,7 @@ main {
    ========================================= */
 .sidebar {
   position: sticky;
-  top: 2.75rem;
+  top: 4rem;
   margin-top: 0;
   display: flex;
   flex-direction: column;
@@ -115,8 +115,6 @@ main {
   font-family: var(--font-mono);
   font-size: 0.9rem;
   margin: 0 0 1.25rem;
-  padding-bottom: 0.75rem;
-  border-bottom: 1px solid var(--border-color);
 }
 
 .nav-list {
@@ -167,8 +165,8 @@ main {
    ========================================= */
 .intro-grid {
   display: grid;
-  grid-template-columns: 1fr 220px;
-  gap: 1.75rem;
+  grid-template-columns: 1fr 208px;
+  gap: 1.5rem;
   align-items: start;
 }
 
@@ -244,15 +242,246 @@ main {
 }
 
 /* =========================================
-   8. Modo "ver costuras"
+   8. Bloques de Información (CV, Proyectos, Libros)
    ========================================= */
-body[data-seams='true'] :is(header, nav, main, section, figure, footer, button, a, .bio p) {
+.info-block {
+  margin-top: 2.25rem;
+}
+
+.info-block h2 {
+  font-size: 1.05rem;
+  font-weight: 500;
+  margin: 0 0 1.25rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.info-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.info-row {
+  display: grid;
+  grid-template-columns: 10.5rem 1fr;
+  gap: 1.25rem;
+  align-items: baseline;
+}
+
+.info-date {
+  white-space: nowrap;
+}
+
+.info-title {
+  color: var(--text-main);
+}
+
+.info-place {
+  color: var(--text-muted);
+}
+
+.info-desc {
+  margin: 0.25rem 0 0;
+  font-size: 0.93rem;
+  color: var(--text-muted);
+}
+
+.info-content.has-image {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+}
+
+.info-thumb {
+  width: 42px;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid var(--border-color);
+  background-color: #f4f4f5;
+}
+
+/* =========================================
+   9. Galería de Fotos (Mosaico + Lightbox)
+   ========================================= */
+.photo-block {
+  margin-top: 2.25rem;
+}
+
+.photo-block h2 {
+  font-size: 1.05rem;
+  font-weight: 500;
+  margin: 0 0 1.25rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.photo-masonry {
+  column-count: 3;
+  column-gap: 0.95rem;
+}
+
+.photo-card {
+  break-inside: avoid;
+  page-break-inside: avoid;
+  display: inline-block;
+  width: 100%;
+  margin: 0 0 1.15rem;
+}
+
+.photo-trigger {
+  display: block;
+  width: 100%;
+  padding: 0;
+  background: #f4f4f5;
+  border: 1px solid var(--border-color);
+  cursor: zoom-in;
+  overflow: hidden;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.photo-trigger:hover {
+  transform: translateY(-2px);
+  box-shadow: 3px 3px 0 var(--text-main);
+}
+
+.photo-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.photo-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-top: 0.35rem;
+  font-size: 0.72rem;
+}
+
+.photo-caption {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.photo-meta time {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Visor ampliado (< foto >) */
+.photo-lightbox {
+  padding: 0;
+  width: min(92vw, 880px);
+  max-width: none;
+  background: var(--bg);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  box-shadow: 6px 6px 0 var(--text-main);
+}
+
+.photo-lightbox::backdrop {
+  background: rgba(255, 255, 255, 0.88);
+}
+
+.lightbox-shell {
+  padding: 1rem 1.25rem 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.lightbox-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.lightbox-stage {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.lightbox-frame {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 0;
+}
+
+.lightbox-frame img {
+  display: block;
+  max-width: 100%;
+  max-height: 74dvh;
+  width: auto;
+  height: auto;
+  border: 1px solid var(--border-color);
+}
+
+.lightbox-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.35rem;
+  background: none;
+  border: 1px solid transparent;
+  color: var(--text-main);
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+
+.lightbox-icon-btn:hover:not(:disabled) {
+  border-color: var(--border-color);
+  transform: scale(1.06);
+}
+
+.lightbox-icon-btn:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+
+.lightbox-footer {
+  text-align: center;
+}
+
+/* =========================================
+   10. Modo "ver costuras"
+   ========================================= */
+body[data-seams='true'] :is(
+  header,
+  nav,
+  main,
+  section,
+  figure,
+  figcaption,
+  footer,
+  button,
+  a,
+  .bio p,
+  .info-row
+) {
   outline: 1px dashed var(--seam-color);
   outline-offset: 2px;
 }
 
 body[data-seams='true'] :is(nav, main, section, figure, footer) {
   position: relative;
+}
+
+body[data-seams='true'] .photo-masonry {
+  padding-top: 14px;
+}
+
+body[data-seams='true'] .photo-card {
+  margin-top: 14px;
 }
 
 body[data-seams='true'] :is(header, nav, main, section, figure, footer)::before {
@@ -266,6 +495,7 @@ body[data-seams='true'] :is(header, nav, main, section, figure, footer)::before 
   background: var(--bg);
   padding: 0 3px;
   pointer-events: none;
+  z-index: 5;
 }
 
 body[data-seams='true'] header::before  { content: '<header>'; }
@@ -309,12 +539,12 @@ body[data-seams='true'] footer::before  { content: '<footer>'; }
 }
 
 /* =========================================
-   9. Responsive (Móvil <= 720px)
+   11. Responsive (Móvil <= 767px)
    ========================================= */
-@media (max-width: 720px) {
+@media (max-width: 767px) {
   .site-wrapper {
     grid-template-columns: 1fr;
-    padding-top: 1.5rem;
+    padding: 2rem 1rem;
     gap: 2rem;
   }
 
@@ -344,5 +574,23 @@ body[data-seams='true'] footer::before  { content: '<footer>'; }
   .article-header {
     flex-direction: column;
     gap: 0.15rem;
+  }
+
+  .info-row {
+    grid-template-columns: 1fr;
+    gap: 0.15rem;
+  }
+
+  .photo-masonry {
+    column-count: 2;
+    column-gap: 0.75rem;
+  }
+
+  .lightbox-shell {
+    padding: 0.85rem;
+  }
+
+  .lightbox-stage {
+    gap: 0.35rem;
   }
 }
