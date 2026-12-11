@@ -1,0 +1,88 @@
+---
+import { extractYoutubeId, type MusicItem } from '../data/musica';
+
+interface Props {
+  title: string;
+  items: MusicItem[];
+}
+
+const { title, items } = Astro.props;
+---
+
+<section class="music-block">
+  <h2>{title}</h2>
+
+  <div class="music-list">
+    {
+      items.map((item) => {
+        const videoId = extractYoutubeId(item.youtubeUrl);
+
+        return (
+          <article class="music-entry">
+            <div class="music-info">
+              <div class="music-meta mono">
+                <span>{item.date}</span>
+                {item.category && <span>· {item.category}</span>}
+              </div>
+
+              <div class="music-title-line">
+                <strong class="music-title">{item.title}</strong>
+                {item.composer && (
+                  <span class="music-composer"> — {item.composer}</span>
+                )}
+              </div>
+
+              {item.notes && <p class="music-notes">{item.notes}</p>}
+
+              {item.scoreUrl && (
+                <div class="music-links mono">
+                  <a href={item.scoreUrl} target="_blank" rel="noreferrer">
+                    {item.scoreLabel || 'ver partitura'} ↗
+                  </a>
+                </div>
+              )}
+
+              {item.audioUrl && (
+                <audio controls preload="none" class="music-audio">
+                  <source src={item.audioUrl} />
+                </audio>
+              )}
+            </div>
+
+            {videoId && (
+              <figure class="music-video">
+                <button
+                  type="button"
+                  class="yt-facade"
+                  data-yt-id={videoId}
+                  data-yt-title={`${item.title}${item.composer ? ` - ${item.composer}` : ''}`}
+                  aria-label={`Reproducir video: ${item.title}`}
+                >
+                  <img
+                    src={`https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`}
+                    alt={`Miniatura de ${item.title}`}
+                    loading="lazy"
+                  />
+                  <span class="yt-play-badge" aria-hidden="true">
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="22"
+                      height="22"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.3"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M7.5 5.4C11.4 7.7 15.1 9.9 18.6 12.1C15 14.3 11.3 16.5 7.4 18.7C7.5 14.2 7.5 9.8 7.5 5.4Z" />
+                    </svg>
+                  </span>
+                </button>
+              </figure>
+            )}
+          </article>
+        );
+      })
+    }
+  </div>
+</section>

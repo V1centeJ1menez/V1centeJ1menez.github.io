@@ -1,0 +1,29 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { formatArticleDate, TAG_COLORS } from '../data/articulos';
+
+interface Props {
+  post: CollectionEntry<'articulos'>;
+}
+
+const { post } = Astro.props;
+const { title, date, excerpt, tag } = post.data;
+---
+
+<article class="article-card" data-tag={tag}>
+  <div class="article-header">
+    <a href={`/articulos/${post.id}`} class="article-list-title">
+      {title}
+    </a>
+    <time class="mono" datetime={date.toISOString()}>
+      {formatArticleDate(date)}
+    </time>
+  </div>
+
+  <p class="article-excerpt">{excerpt}</p>
+
+  <div class="article-tag mono">
+    <span class="tag-dot" style={`background-color: ${TAG_COLORS[tag]};`}></span>
+    <span>{tag}</span>
+  </div>
+</article>

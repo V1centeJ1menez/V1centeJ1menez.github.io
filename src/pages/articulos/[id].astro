@@ -1,0 +1,64 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  estimateReadingTime,
+  formatArticleDate,
+  TAG_COLORS,
+} from '../../data/articulos';
+
+export async function getStaticPaths() {
+  const allPosts = await getCollection('articulos', ({ data }) => !data.draft);
+  const sortedPosts = allPosts.sort(
+    (a, b) => b.data.date.getTime() - a.data.date.getTime()
+  );
+
+  return sortedPosts.map((post, index) => ({
+    params: { id: post.id },
+    props: {
+      post,
+      nextPost: sortedPosts[index + 1] ?? null,
+    },
+  }));
+}
+
+const { post, nextPost } = Astro.props;
+const { Content } = await render(post);
+const { title, date, tag } = post.data;
+const readingTime = estimateReadingTime(post.body);
+---
+
+<BaseLayout title={`${title.toLowerCase()} · v1cente.j1menez`}>
+  <article class="article-detail">
+    <a href="/articulos" class="article-back">← artículos</a>
+
+    <h1 class="article-detail-title">{title}</h1>
+
+    <div class="article-detail-meta mono">
+      <time datetime={date.toISOString()}>{formatArticleDate(date)}</time>
+      <span>· {readingTime}</span>
+      <span class="article-tag">
+        <span
+          class="tag-dot"
+          style={`background-color: ${TAG_COLORS[tag]};`}
+        ></span>
+        <span>{tag}</span>
+      </span>
+    </div>
+
+    <div class="article-prose">
+      <Content />
+    </div>
+
+    {
+      nextPost && (
+        <footer class="article-next">
+          <span>siguiente: </span>
+          <a href={`/articulos/${nextPost.id}`}>
+            {nextPost.data.title.toLowerCase()}
+          </a>
+        </footer>
+      )
+    }
+  </article>
+</BaseLayout>

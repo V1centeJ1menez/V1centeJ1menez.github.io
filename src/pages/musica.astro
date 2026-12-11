@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import MusicBlock from '../components/MusicBlock.astro';
+import { musicaPorAnio } from '../data/musica';
+---
+
+<BaseLayout title="música · v1cente.j1menez">
+  <h1 class="page-title">música</h1>
+
+  {
+    musicaPorAnio.length > 0 ? (
+      musicaPorAnio.map((group) => (
+        <MusicBlock title={group.year} items={group.items} />
+      ))
+    ) : (
+      <p class="mono">Pronto iré subiendo avances por aquí.</p>
+    )
+  }
+
+  <script is:inline>
+    (() => {
+      document.querySelectorAll('.yt-facade').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-yt-id');
+          const title = btn.getAttribute('data-yt-title') || 'Video de práctica';
+          if (!id) return;
+
+          const iframe = document.createElement('iframe');
+          iframe.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
+          iframe.title = title;
+          iframe.allow =
+            'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+          iframe.allowFullscreen = true;
+          iframe.className = 'yt-embed';
+
+          btn.replaceWith(iframe);
+        });
+      });
+    })();
+  </script>
+</BaseLayout>

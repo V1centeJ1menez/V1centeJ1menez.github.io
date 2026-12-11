@@ -191,7 +191,7 @@ main {
 }
 
 /* =========================================
-   7. Sección: Artículos
+   7. Sección: Artículos (Listado, Filtros y Lectura)
    ========================================= */
 .articles-section {
   margin-top: 2.75rem;
@@ -239,6 +239,159 @@ main {
 .more-link {
   display: inline-block;
   margin-top: 1.5rem;
+}
+
+/* Página /articulos y filtro por etiquetas */
+.articles-intro {
+  margin: 0 0 1.35rem;
+}
+
+.tag-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+}
+
+.tag-filter-btn {
+  padding: 0;
+  background: none;
+  border: none;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  color: var(--link-color);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.tag-filter-btn:hover {
+  opacity: 0.75;
+}
+
+.tag-filter-btn.active {
+  color: var(--link-active);
+}
+
+.articles-page-section {
+  margin-top: 2rem;
+}
+
+.article-list-title {
+  text-transform: lowercase;
+}
+
+.article-card[hidden] {
+  display: none;
+}
+
+/* Vista individual de artículo (/articulos/[id]) */
+.article-back {
+  display: inline-block;
+  color: var(--link-active);
+  margin-bottom: 1rem;
+}
+
+.article-detail-title {
+  font-size: 1.85rem;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  margin: 0 0 0.65rem;
+}
+
+.article-detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  padding-bottom: 1.15rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.article-prose {
+  margin-top: 1.35rem;
+}
+
+.article-prose p {
+  margin: 0 0 1.15rem;
+}
+
+.article-prose h2 {
+  font-size: 1.05rem;
+  font-weight: 500;
+  margin: 2.25rem 0 1rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.article-prose h3 {
+  font-size: 0.98rem;
+  font-weight: 500;
+  margin: 1.75rem 0 0.75rem;
+}
+
+.article-prose ul,
+.article-prose ol {
+  margin: 0 0 1.25rem;
+  padding-left: 1.35rem;
+}
+
+.article-prose li {
+  margin-bottom: 0.45rem;
+}
+
+.article-prose blockquote {
+  margin: 1.5rem 0;
+  padding-left: 1rem;
+  border-left: 1px solid var(--border-color);
+  font-style: italic;
+}
+
+.article-prose blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+.article-prose img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.5rem 0 0.4rem;
+  border: 1px solid var(--border-color);
+  background-color: #f4f4f5;
+}
+
+.article-prose p:has(> img) + p > em:only-child {
+  display: block;
+  font-style: normal;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-top: -0.65rem;
+}
+
+.article-prose pre {
+  padding: 0.9rem 1rem;
+  overflow-x: auto;
+  border: 1px solid var(--border-color);
+  background-color: #fafafa;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  margin: 1.35rem 0;
+}
+
+.article-prose code {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+}
+
+.article-next {
+  margin-top: 2.5rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--border-color);
+}
+
+.article-next a {
+  text-transform: lowercase;
 }
 
 /* =========================================
@@ -453,13 +606,123 @@ main {
 }
 
 /* =========================================
-   10. Modo "ver costuras"
+   10. Sección: Música (Partituras + Video)
+   ========================================= */
+.music-block {
+  margin-top: 2.25rem;
+}
+
+.music-block h2 {
+  font-size: 1.05rem;
+  font-weight: 500;
+  margin: 0 0 1.25rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.music-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+
+.music-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 290px;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.music-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.25rem;
+}
+
+.music-title {
+  font-weight: 500;
+  color: var(--text-main);
+}
+
+.music-composer {
+  color: var(--text-muted);
+}
+
+.music-notes {
+  margin: 0.35rem 0 0;
+  font-size: 0.93rem;
+  color: var(--text-muted);
+}
+
+.music-links {
+  margin-top: 0.55rem;
+}
+
+.music-audio {
+  margin-top: 0.65rem;
+  width: 100%;
+  height: 34px;
+}
+
+.music-video {
+  margin: 0;
+  width: 100%;
+}
+
+.yt-facade,
+.yt-embed {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--border-color);
+  background: #f4f4f5;
+}
+
+.yt-facade {
+  position: relative;
+  padding: 0;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.yt-facade:hover {
+  transform: translateY(-2px);
+  box-shadow: 3px 3px 0 var(--text-main);
+}
+
+.yt-facade img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.yt-play-badge {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  box-shadow: 2px 2px 0 var(--text-main);
+}
+
+/* =========================================
+   11. Modo "ver costuras"
    ========================================= */
 body[data-seams='true'] :is(
   header,
   nav,
   main,
   section,
+  article,
   figure,
   figcaption,
   footer,
@@ -472,7 +735,7 @@ body[data-seams='true'] :is(
   outline-offset: 2px;
 }
 
-body[data-seams='true'] :is(nav, main, section, figure, footer) {
+body[data-seams='true'] :is(nav, main, section, article, figure, footer) {
   position: relative;
 }
 
@@ -484,7 +747,7 @@ body[data-seams='true'] .photo-card {
   margin-top: 14px;
 }
 
-body[data-seams='true'] :is(header, nav, main, section, figure, footer)::before {
+body[data-seams='true'] :is(header, nav, main, section, article, figure, footer)::before {
   position: absolute;
   top: -14px;
   left: 0;
@@ -502,6 +765,7 @@ body[data-seams='true'] header::before  { content: '<header>'; }
 body[data-seams='true'] nav::before     { content: '<nav>'; }
 body[data-seams='true'] main::before    { content: '<main>'; }
 body[data-seams='true'] section::before { content: '<section>'; }
+body[data-seams='true'] article::before { content: '<article>'; }
 body[data-seams='true'] figure::before  { content: '<figure>'; }
 body[data-seams='true'] footer::before  { content: '<footer>'; }
 
@@ -539,7 +803,7 @@ body[data-seams='true'] footer::before  { content: '<footer>'; }
 }
 
 /* =========================================
-   11. Responsive (Móvil <= 767px)
+   12. Responsive (Móvil <= 767px)
    ========================================= */
 @media (max-width: 767px) {
   .site-wrapper {
@@ -576,6 +840,10 @@ body[data-seams='true'] footer::before  { content: '<footer>'; }
     gap: 0.15rem;
   }
 
+  .article-detail-title {
+    font-size: 1.5rem;
+  }
+
   .info-row {
     grid-template-columns: 1fr;
     gap: 0.15rem;
@@ -592,5 +860,10 @@ body[data-seams='true'] footer::before  { content: '<footer>'; }
 
   .lightbox-stage {
     gap: 0.35rem;
+  }
+
+  .music-entry {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
   }
 }

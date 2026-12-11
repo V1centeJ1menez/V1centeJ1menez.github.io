@@ -1,0 +1,72 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import { ARTICLE_TAGS } from '../data/articulos';
+
+
+const allPosts = await getCollection('articulos', ({ data }) => !data.draft);
+const sortedPosts = allPosts.sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime()
+);
+---
+
+<BaseLayout title="artículos · v1cente.j1menez">
+  <h1 class="page-title">artículos</h1>
+
+  <p class="articles-intro">
+    Experimentos, cosas que voy aprendiendo y notas personales, de lo más nuevo a lo más viejo.
+  </p>
+
+  <div class="tag-filters" role="group" aria-label="Filtrar artículos por etiqueta">
+    <button type="button" class="tag-filter-btn active" data-filter="all">
+      todo
+    </button>
+    {
+      ARTICLE_TAGS.map((tag) => (
+        <button type="button" class="tag-filter-btn" data-filter={tag}>
+          {tag}
+        </button>
+      ))
+    }
+  </div>
+
+  <section class="articles-section articles-page-section">
+    <h2 id="articles-count">
+      {sortedPosts.length} {sortedPosts.length === 1 ? 'entrada' : 'entradas'}
+    </h2>
+
+    <div class="articles-list" id="articles-list">
+      {sortedPosts.map((post) => <ArticleCard post={post} />)}
+    </div>
+  </section>
+
+  <script is:inline>
+    (() => {
+      const buttons = document.querySelectorAll('.tag-filter-btn');
+      const cards = document.querySelectorAll('.article-card');
+      const counter = document.getElementById('articles-count');
+
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const filter = btn.getAttribute('data-filter') || 'all';
+
+          buttons.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+
+          let visibleCount = 0;
+          cards.forEach((card) => {
+            const cardTag = card.getAttribute('data-tag');
+            const matches = filter === 'all' || cardTag === filter;
+            card.hidden = !matches;
+            if (matches) visibleCount += 1;
+          });
+
+          if (counter) {
+            counter.textContent = `${visibleCount} ${visibleCount === 1 ? 'entrada' : 'entradas'}`;
+          }
+        });
+      });
+    })();
+  </script>
+</BaseLayout>

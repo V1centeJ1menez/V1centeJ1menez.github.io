@@ -1,12 +1,25 @@
 ---
+import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import AboutIntro from '../components/AboutIntro.astro';
+import ArticleCard from '../components/ArticleCard.astro';
 
+const allPosts = await getCollection('articulos', ({ data }) => !data.draft);
+const latestPosts = allPosts
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+  .slice(0, 3);
 ---
 
-<BaseLayout title="sobre mí">
-  <h1 class="page-title">sobre mí</h1>
-
+<BaseLayout title="sobre mí · v1cente.j1menez">
   <AboutIntro />
 
+  <section class="articles-section">
+    <h2>últimos artículos</h2>
+
+    <div class="articles-list">
+      {latestPosts.map((post) => <ArticleCard post={post} />)}
+    </div>
+
+    <a href="/articulos" class="more-link">más artículos →</a>
+  </section>
 </BaseLayout>
