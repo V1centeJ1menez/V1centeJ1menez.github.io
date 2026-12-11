@@ -1,0 +1,38 @@
+---
+import SocialLinks from './SocialLinks.astro';
+
+interface Props {
+  photoSrc?: string;
+  photoAlt?: string;
+}
+
+const {
+  photoSrc = '/me.jpeg',
+  photoAlt = 'Retrato de Vicente',
+} = Astro.props;
+---
+
+<div class="intro-grid">
+  <section class="bio">
+    <SocialLinks />
+
+    <p>Hola, soy Vicente y estudio Informática en Santiago de Chile.</p>
+
+    <p>
+      Me dedico a explorar distintas áreas técnicas, idear proyectos propios y
+      seguir aprendiendo día a día.
+    </p>
+
+    <p>
+      Fuera del computador me gusta compartir con mi familia y mi pareja, ir por
+      un café, a la playa o al cine, además de subir cerros con amigos, leer y
+      crear música.
+    </p>
+
+    <p>¡Visita las novedades y artículos que iré subiendo aquí! : )</p>
+  </section>
+
+  <figure class="portrait">
+    <img src={photoSrc} alt={photoAlt} />
+  </figure>
+</div>

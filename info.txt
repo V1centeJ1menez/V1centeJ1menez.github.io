@@ -1,0 +1,38 @@
+Lo que quiero:
+
+    CV
+    Descripción
+    Fotos
+    Articulos
+    Musica
+    Proyectos
+    Redes sociales
+    Libros
+
+
+CV
+    trabajo: nada
+    estudio:
+
+        2023-Actualidad Universidad Técnica Federico Santa Maria
+
+Proyectos
+
+Descripción:
+    Hola, soy Vicente y estudio Informática en Santiago de Chile. 
+    Me dedico a explorar distintas áreas técnicas, idear proyectos propios y seguir aprendiendo día a día. 
+    Fuera del computador me gusta compartir con mi familia y mi pareja, ir por un café, a la playa o al cine, además de subir cerros con amigos, leer y crear música. 
+    ¡Visita las novedades y artículos que iré subiendo aquí! : )
+
+Fotos, Musica, Libros
+    Mostrar Caratulas, fotos, musicas toodo relacionado con años, solo eso
+
+Articulos:
+    Dar un formato similar.
+
+Proyectos
+    Un archivo en construcción para los proyectos que estoy ideando y programando. Pronto empezaré a llenar esta vitrina.
+
+Redes sociales 
+    Linkedin https://www.linkedin.com/in/v1cente-j1menez/
+    github https://github.com/V1centeJ1menez

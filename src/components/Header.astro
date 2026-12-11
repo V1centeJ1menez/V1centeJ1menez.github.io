@@ -1,0 +1,38 @@
+---
+import Navigation from './Navigation.astro';
+---
+
+<header class="sidebar">
+  <a href="/" class="avatar" aria-label="Ir al inicio">
+    <svg
+      class="avatar-svg"
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="10 30 180 140"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="6"
+      stroke-linejoin="round"
+      stroke-linecap="round"
+      aria-hidden="true"
+    >
+      <path d="M 63 62 L 22 44 L 46 60 L 20 67 L 46 78 L 26 87 L 54 96 L 64.5 100"></path>
+      <path d="M 137 62 L 176 56 L 154 70 L 178 77 L 154 87 L 174 95 L 146 98 L 135.5 100"></path>
+      <ellipse cx="100" cy="80" rx="42" ry="38"></ellipse>
+      <path d="M 98 75 A 18 18 0 1 0 72.9 87.5"></path>
+      <path d="M 98 75 A 20 20 0 1 1 107 90.7"></path>
+      <circle cx="78" cy="63" r="7.5" fill="currentColor" stroke="none"></circle>
+      <circle cx="127" cy="80" r="8" fill="currentColor" stroke="none"></circle>
+      <polygon points="66,91 98,75 110,96"></polygon>
+      <path d="M 83 114.8 L 83 142 M 69 146 L 83 142 L 75 157 M 83 142 L 92 155"></path>
+      <path d="M 117 114.8 L 117 140 M 107 153 L 117 140 L 122 155 M 117 140 L 132 146"></path>
+    </svg>
+  </a>
+
+  <p class="handle">v1cente.j1menez</p>
+
+  <Navigation />
+
+  <button type="button" id="seams-toggle" class="seams-btn mono">
+    [ ver costuras ]
+  </button>
+</header>

@@ -1,0 +1,348 @@
+/* =========================================
+   1. Tokens y Reset
+   ========================================= */
+:root {
+  --bg: #ffffff;
+  --text-main: #18181b;
+  --text-muted: #52525b;
+  --link-color: #0000ee;
+  --link-active: #cc0000;
+  --border-color: #d4d4d8;
+  --highlight-bg: #ffbe0b;
+  --seam-color: #e11d48;
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* =========================================
+   2. Elementos Base y Tipografía
+   ========================================= */
+body {
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--link-color);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  opacity: 0.75;
+}
+
+a.active {
+  color: var(--link-active);
+}
+
+mark {
+  background-color: var(--highlight-bg);
+  color: inherit;
+  padding: 0.05em 0.15em;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.page-title {
+  font-size: 1.75rem;
+  font-weight: 500;
+  margin: 0 0 1.25rem;
+  letter-spacing: -0.02em;
+}
+
+/* =========================================
+   3. Layout Principal (Sidebar + Main)
+   ========================================= */
+.site-wrapper {
+  max-width: 860px;
+  margin: 0 auto 4rem;
+  padding: 2.75rem 1.5rem 0;
+  display: grid;
+  grid-template-columns: 185px 1fr;
+  gap: 2.75rem;
+  align-items: start;
+}
+
+.content-column {
+  min-width: 0;
+}
+
+.content-column,
+main {
+  margin-top: 0;
+}
+
+/* =========================================
+   4. Componentes Globales (Header, Nav, Footer)
+   ========================================= */
+.sidebar {
+  position: sticky;
+  top: 2.75rem;
+  margin-top: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.avatar {
+  display: inline-block;
+  width: fit-content;
+  margin-bottom: 0.4rem;
+  color: var(--text-main);
+}
+
+.avatar-svg {
+  display: block;
+  height: 5rem;
+  width: auto;
+}
+
+.handle {
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  margin: 0 0 1.25rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.nav-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.seams-btn {
+  margin-top: 1.75rem;
+  padding: 0;
+  background: none;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.seams-btn:hover {
+  color: var(--text-main);
+}
+
+.site-footer {
+  margin-top: 3.5rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--border-color);
+}
+
+.site-footer p {
+  margin: 0;
+}
+
+/* =========================================
+   5. Componentes Reutilizables
+   ========================================= */
+.social-links {
+  display: flex;
+  gap: 0.9rem;
+  margin-bottom: 1.25rem;
+}
+
+/* =========================================
+   6. Sección: Presentación (AboutIntro)
+   ========================================= */
+.intro-grid {
+  display: grid;
+  grid-template-columns: 1fr 220px;
+  gap: 1.75rem;
+  align-items: start;
+}
+
+.bio p {
+  margin: 0 0 1rem;
+}
+
+.bio p:last-child {
+  margin-bottom: 0;
+}
+
+.portrait {
+  margin: 0;
+}
+
+.portrait img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  background-color: #f4f4f5;
+}
+
+/* =========================================
+   7. Sección: Artículos
+   ========================================= */
+.articles-section {
+  margin-top: 2.75rem;
+}
+
+.articles-section h2 {
+  font-size: 1.05rem;
+  font-weight: 500;
+  margin: 0 0 1.25rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.articles-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+}
+
+.article-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+}
+
+.article-excerpt {
+  margin: 0.25rem 0 0.4rem;
+  font-size: 0.93rem;
+  color: var(--text-muted);
+}
+
+.article-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.tag-dot {
+  width: 7px;
+  height: 7px;
+  display: inline-block;
+}
+
+.more-link {
+  display: inline-block;
+  margin-top: 1.5rem;
+}
+
+/* =========================================
+   8. Modo "ver costuras"
+   ========================================= */
+body[data-seams='true'] :is(header, nav, main, section, figure, footer, button, a, .bio p) {
+  outline: 1px dashed var(--seam-color);
+  outline-offset: 2px;
+}
+
+body[data-seams='true'] :is(nav, main, section, figure, footer) {
+  position: relative;
+}
+
+body[data-seams='true'] :is(header, nav, main, section, figure, footer)::before {
+  position: absolute;
+  top: -14px;
+  left: 0;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  line-height: 1;
+  color: var(--seam-color);
+  background: var(--bg);
+  padding: 0 3px;
+  pointer-events: none;
+}
+
+body[data-seams='true'] header::before  { content: '<header>'; }
+body[data-seams='true'] nav::before     { content: '<nav>'; }
+body[data-seams='true'] main::before    { content: '<main>'; }
+body[data-seams='true'] section::before { content: '<section>'; }
+body[data-seams='true'] figure::before  { content: '<figure>'; }
+body[data-seams='true'] footer::before  { content: '<footer>'; }
+
+.seams-badge {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 0.75rem;
+  background: var(--bg);
+  border: 1px solid var(--text-main);
+  z-index: 50;
+}
+
+.seams-badge[hidden] {
+  display: none;
+}
+
+.seams-badge button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.seams-badge button img {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+
+/* =========================================
+   9. Responsive (Móvil <= 720px)
+   ========================================= */
+@media (max-width: 720px) {
+  .site-wrapper {
+    grid-template-columns: 1fr;
+    padding-top: 1.5rem;
+    gap: 2rem;
+  }
+
+  .sidebar {
+    position: relative;
+    top: auto;
+  }
+
+  .avatar-svg {
+    height: 3rem;
+  }
+
+  .nav-list {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0.6rem 1rem;
+  }
+
+  .intro-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .portrait {
+    max-width: 240px;
+  }
+
+  .article-header {
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+}

@@ -1,0 +1,16 @@
+---
+const socials = [
+  { label: 'linkedin', href: 'https://linkedin.com' },
+  { label: 'github', href: 'https://github.com' },
+];
+---
+
+<div class="social-links">
+  {
+    socials.map((social) => (
+      <a href={social.href} target="_blank" rel="noreferrer">
+        {social.label}
+      </a>
+    ))
+  }
+</div>

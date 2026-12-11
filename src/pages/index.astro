@@ -1,16 +1,70 @@
 ---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import AboutIntro from '../components/AboutIntro.astro';
+
+const latestArticles = [
+  {
+    title: 'armé este sitio en un fin de semana (y lo que salió mal)',
+    href: '/articulos/arme-este-sitio-en-un-fin-de-semana',
+    date: '6 dic 2026',
+    excerpt:
+      'Quería un lugar propio para publicar sin pedir permiso. Esto es lo que probé, lo que descarté y lo que quedó.',
+    tag: 'experimentos',
+    tagColor: '#f97316',
+  },
+  {
+    title: 'aprender en público sin sentirse un impostor',
+    href: '/articulos/aprender-en-publico-sin-sentirse-un-impostor',
+    date: '28 nov 2026',
+    excerpt:
+      'Escribir sobre algo que recién entiendes da vértigo. También es la mejor forma de terminar de entenderlo.',
+    tag: 'aprendizajes',
+    tagColor: '#38bdf8',
+  },
+  {
+    title: 'treinta días con el teléfono en silencio',
+    href: '/articulos/treinta-dias-con-el-telefono-en-silencio',
+    date: '15 nov 2026',
+    excerpt:
+      'Apagué todas las notificaciones durante un mes y anoté lo que pasó. Spoiler: no me perdí de casi nada.',
+    tag: 'experimentos',
+    tagColor: '#f97316',
+  },
+];
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<BaseLayout title="sobre mí · v1cente.j1menez">
+  <h1 class="page-title">sobre mí</h1>
+
+  <AboutIntro />
+
+  <section class="articles-section">
+    <h2>últimos artículos</h2>
+
+    <div class="articles-list">
+      {
+        latestArticles.map((article) => (
+          <article>
+            <div class="article-header">
+              <a href={article.href}>{article.title}</a>
+              <time class="mono">{article.date}</time>
+            </div>
+
+            <p class="article-excerpt">{article.excerpt}</p>
+
+            <div class="article-tag mono">
+              <span
+                class="tag-dot"
+                style={`background-color: ${article.tagColor};`}
+                aria-hidden="true"
+              />
+              <span>{article.tag}</span>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+
+    <a href="/articulos" class="more-link">más artículos →</a>
+  </section>
+</BaseLayout>

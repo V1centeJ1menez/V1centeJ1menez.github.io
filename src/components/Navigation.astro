@@ -1,0 +1,37 @@
+---
+const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
+
+const navItems = [
+  { label: 'sobre mí', href: '/' },
+  { label: 'cv', href: '/cv' },
+  { label: 'artículos', href: '/articulos' },
+  { label: 'proyectos', href: '/proyectos' },
+  { label: 'fotos', href: '/fotos' },
+  { label: 'libros', href: '/libros' },
+  { label: 'música', href: '/musica' },
+];
+---
+
+<nav aria-label="Navegación principal">
+  <ul class="nav-list">
+    {
+      navItems.map((item) => {
+        const href = item.href.replace(/\/$/, '') || '/';
+        const isActive =
+          currentPath === href || (href !== '/' && currentPath.startsWith(href));
+
+        return (
+          <li>
+            <a
+              href={item.href}
+              class:list={[{ active: isActive }]}
+              aria-current={isActive ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
+          </li>
+        );
+      })
+    }
+  </ul>
+</nav>
