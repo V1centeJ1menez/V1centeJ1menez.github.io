@@ -32,7 +32,7 @@ export const musicaPorAnio: MusicByYear[] = [
         title: 'Lágrima',
         composer: 'Francisco Tárrega',
         category: 'guitarra clásica',
-        notes: 'Trabajando limpieza en los cambios de posición y el ligado de la segunda parte.',
+        notes: 'solo ejemplo',
         scoreUrl: '/partituras/lagrima-tarrega.pdf',
         scoreLabel: 'ver partitura (pdf)',
         youtubeUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
