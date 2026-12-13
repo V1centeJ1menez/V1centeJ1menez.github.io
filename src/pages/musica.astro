@@ -1,39 +1,93 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import MusicBlock from '../components/MusicBlock.astro';
-import { musicaPorAnio } from '../data/musica';
+import CuratedMusic from '../components/CuratedMusic.astro';
+import { practicaPorAnio, musicaSeleccionada } from '../data/musica';
+
+const totalPractica = practicaPorAnio.reduce(
+  (sum, group) => sum + group.items.length,
+  0
+);
 ---
 
 <BaseLayout title="música · v1cente.j1menez">
   <h1 class="page-title">música</h1>
+  <p class="page-lead">
+    Lo que voy tocando en guitarra, con su partitura, y más abajo música de otros que me gusta y quiero tener a mano.
+  </p>
 
-  {
-    musicaPorAnio.length > 0 ? (
-      musicaPorAnio.map((group) => (
-        <MusicBlock title={group.year} items={group.items} />
-      ))
-    ) : (
-      <p class="mono">Pronto iré subiendo avances por aquí.</p>
-    )
-  }
+  <div class="music-jump mono">
+    <a href="#practica">↓ práctica ({totalPractica})</a>
+    <a href="#seleccion">↓ selección ({musicaSeleccionada.length})</a>
+  </div>
+
+  <section id="practica" class="music-section">
+    <h2 class="music-section-title">práctica</h2>
+
+    {
+      practicaPorAnio.length > 0 ? (
+        practicaPorAnio.map((group) => (
+          <MusicBlock year={group.year} items={group.items} />
+        ))
+      ) : (
+        <p class="mono">Pronto iré subiendo avances por aquí.</p>
+      )
+    }
+  </section>
+
+  <section id="seleccion" class="music-section">
+    <h2 class="music-section-title">selección</h2>
+
+    {
+      musicaSeleccionada.length > 0 ? (
+        <CuratedMusic items={musicaSeleccionada} />
+      ) : (
+        <p class="mono">Aún no hay piezas guardadas.</p>
+      )
+    }
+  </section>
 
   <script is:inline>
     (() => {
-      document.querySelectorAll('.yt-facade').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const id = btn.getAttribute('data-yt-id');
-          const title = btn.getAttribute('data-yt-title') || 'Video de práctica';
-          if (!id) return;
+      document.querySelectorAll('.music-entry[data-yt-id]').forEach((entry) => {
+        const videoId = entry.getAttribute('data-yt-id');
+        const title = entry.getAttribute('data-yt-title') || 'Video de práctica';
+        const toggleBtn = entry.querySelector('.music-toggle-btn');
+        const thumbBtn = entry.querySelector('.music-thumb');
+        const slot = entry.querySelector('.music-player-slot');
 
-          const iframe = document.createElement('iframe');
-          iframe.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
-          iframe.title = title;
-          iframe.allow =
-            'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
-          iframe.allowFullscreen = true;
-          iframe.className = 'yt-embed';
+        if (!videoId || !toggleBtn || !slot) return;
 
-          btn.replaceWith(iframe);
+        const setOpen = (open) => {
+          if (open) {
+            const iframe = document.createElement('iframe');
+            iframe.src = `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0`;
+            iframe.title = title;
+            iframe.allow =
+              'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+            iframe.allowFullscreen = true;
+            iframe.className = 'yt-embed';
+
+            slot.replaceChildren(iframe);
+            slot.hidden = false;
+            entry.classList.add('is-open');
+            toggleBtn.textContent = '[ ■ cerrar video ]';
+            toggleBtn.setAttribute('aria-expanded', 'true');
+          } else {
+            slot.replaceChildren();
+            slot.hidden = true;
+            entry.classList.remove('is-open');
+            toggleBtn.textContent = '[ ▶ ver video ]';
+            toggleBtn.setAttribute('aria-expanded', 'false');
+          }
+        };
+
+        toggleBtn.addEventListener('click', () => {
+          setOpen(!entry.classList.contains('is-open'));
+        });
+
+        thumbBtn?.addEventListener('click', () => {
+          setOpen(true);
         });
       });
     })();

@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import InfoBlock from '../components/InfoBlock.astro';
+import BookGrid from '../components/BookGrid.astro';
 import { getBooksByYear } from '../data/libros';
 
 const booksByYear = await getBooksByYear();
@@ -8,14 +8,16 @@ const booksByYear = await getBooksByYear();
 
 <BaseLayout title="libros · v1cente.j1menez">
   <h1 class="page-title">libros</h1>
+  <p class="page-lead">Lo que voy leyendo.</p>
+  <p class="page-note mono">libros terminados, organizados por año.</p>
 
   {
     booksByYear.length > 0 ? (
       booksByYear.map((group) => (
-        <InfoBlock title={group.year} items={group.items} />
+        <BookGrid year={group.year} items={group.items} />
       ))
     ) : (
-      <p class="mono">No se encontraron libros leídos todavía.</p>
+      <p class="mono">No hay libros registrados todavía.</p>
     )
   }
 </BaseLayout>

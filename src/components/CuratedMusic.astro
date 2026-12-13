@@ -1,0 +1,47 @@
+---
+import { getMusicPlatformLabel, type CuratedItem } from '../data/musica';
+
+interface Props {
+  items: CuratedItem[];
+}
+
+const { items } = Astro.props;
+---
+
+<div class="curated-list">
+  {
+    items.map((item, index) => {
+      const entryNumber = String(index + 1).padStart(2, '0');
+      const platform = getMusicPlatformLabel(item.url);
+
+      return (
+        <a
+          href={item.url}
+          target="_blank"
+          rel="noreferrer"
+          class="curated-entry"
+        >
+          <span class="curated-index mono">{entryNumber}</span>
+
+          <div class="curated-body">
+            <div class="curated-title-line">
+              <span class="curated-title">{item.title}</span>
+              <span class="music-composer"> — {item.artist}</span>
+            </div>
+
+            {item.notes && <p class="music-notes">{item.notes}</p>}
+
+            {item.tag && (
+              <div class="article-tag curated-tag mono">
+                <span class="tag-dot" style="background-color: #f97316;"></span>
+                <span>{item.tag}</span>
+              </div>
+            )}
+          </div>
+
+          <span class="curated-platform mono">{platform} ↗</span>
+        </a>
+      );
+    })
+  }
+</div>

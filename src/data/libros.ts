@@ -1,8 +1,13 @@
-import type { InfoItem } from '../components/InfoBlock.astro';
+export interface BookItem {
+  title: string;
+  author?: string;
+  coverUrl?: string;
+  url?: string;
+}
 
 export interface BooksByYear {
   year: string;
-  items: InfoItem[];
+  items: BookItem[];
 }
 
 interface HardcoverUserBook {
@@ -20,11 +25,6 @@ interface HardcoverUserBook {
     }[];
   };
 }
-
-const MESES = [
-  'ene', 'feb', 'mar', 'abr', 'may', 'jun',
-  'jul', 'ago', 'sep', 'oct', 'nov', 'dic',
-];
 
 const QUERY = `
   query ReadBooks {
@@ -53,7 +53,6 @@ const QUERY = `
   }
 `;
 
-
 export async function getBooksByYear(): Promise<BooksByYear[]> {
   const token = import.meta.env.HARDCOVER_API_KEY;
   if (!token) {
@@ -77,7 +76,6 @@ export async function getBooksByYear(): Promise<BooksByYear[]> {
     }
 
     const json = await res.json();
-
     if (json.errors) {
       console.error('[libros] Error GraphQL de Hardcover:', JSON.stringify(json.errors, null, 2));
       return [];
@@ -86,36 +84,30 @@ export async function getBooksByYear(): Promise<BooksByYear[]> {
     const meNode = Array.isArray(json?.data?.me) ? json.data.me[0] : json?.data?.me;
     const userBooks: HardcoverUserBook[] = meNode?.user_books ?? [];
 
-    console.log(`[libros] Libros leídos recibidos desde Hardcover: ${userBooks.length}`);
-
-    const groups = new Map<string, { timestamp: number; item: InfoItem }[]>();
+    const groups = new Map<string, { timestamp: number; item: BookItem }[]>();
 
     for (const entry of userBooks) {
       const rawDate = entry.last_read_date || entry.first_read_date;
       const dateObj = rawDate ? new Date(`${rawDate}T00:00:00`) : null;
-      const isValidDate = dateObj && !Number.isNaN(dateObj.getTime());
+      const isValidDate = Boolean(dateObj && !Number.isNaN(dateObj.getTime()));
 
-      const year = isValidDate ? String(dateObj.getFullYear()) : 'sin fecha';
-      const period = isValidDate
-        ? `${String(dateObj.getDate()).padStart(2, '0')} ${MESES[dateObj.getMonth()]}`
-        : '—';
-
-      const authors = entry.book.contributions
-        .map((c) => c.author?.name)
-        .filter(Boolean)
-        .join(', ');
+      const year = isValidDate && dateObj ? String(dateObj.getFullYear()) : 'sin fecha';
+      const author =
+        entry.book.contributions
+          .map((c) => c.author?.name)
+          .filter(Boolean)
+          .join(', ') || undefined;
       const coverUrl =
         entry.book.image?.url || entry.book.cached_image?.url || undefined;
-        
+
       const list = groups.get(year) ?? [];
       list.push({
-        timestamp: isValidDate ? dateObj.getTime() : 0,
+        timestamp: isValidDate && dateObj ? dateObj.getTime() : 0,
         item: {
-          period,
           title: entry.book.title,
-          place: authors || undefined,
-          href: `https://hardcover.app/books/${entry.book.slug}`,
-          image: coverUrl,
+          author,
+          coverUrl,
+          url: `https://hardcover.app/books/${entry.book.slug}`,
         },
       });
       groups.set(year, list);

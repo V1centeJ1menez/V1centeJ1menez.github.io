@@ -19,6 +19,14 @@ const { title, description = 'Sitio personal de Vicente Jiménez.' } = Astro.pro
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="../../public/favicon.svg" />
     <title>{title}</title>
+
+    <script is:inline>
+      (() => {
+        const saved = localStorage.getItem('theme');
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = saved || (prefersDark ? 'dark' : 'light');
+      })();
+    </script>
   </head>
   <body>
     <div class="site-wrapper">
@@ -33,28 +41,24 @@ const { title, description = 'Sitio personal de Vicente Jiménez.' } = Astro.pro
       </div>
     </div>
 
-    <div id="seams-badge" class="seams-badge mono" hidden>
-        <span>viendo las costuras</span>
-        <button type="button" id="seams-close" aria-label="Ocultar costuras">
-            <img src="/x.svg" alt="" width="30" height="30" />
-        </button>
-    </div>
-
     <script is:inline>
-      const toggleBtn = document.getElementById('seams-toggle');
-      const closeBtn = document.getElementById('seams-close');
-      const badge = document.getElementById('seams-badge');
+      (() => {
+        const btn = document.getElementById('theme-toggle');
+        if (!btn) return;
 
-      const setSeams = (on) => {
-        document.body.dataset.seams = String(on);
-        if (toggleBtn) toggleBtn.textContent = on ? '[ ocultar costuras ]' : '[ ver costuras ]';
-        if (badge) badge.hidden = !on;
-        localStorage.setItem('seams-mode', on ? '1' : '0');
-      };
+        const syncLabel = (theme) => {
+          btn.textContent = theme === 'dark' ? '[ modo claro ]' : '[ modo oscuro ]';
+        };
 
-      setSeams(localStorage.getItem('seams-mode') === '1');
-      toggleBtn?.addEventListener('click', () => setSeams(document.body.dataset.seams !== 'true'));
-      closeBtn?.addEventListener('click', () => setSeams(false));
+        syncLabel(document.documentElement.dataset.theme || 'light');
+
+        btn.addEventListener('click', () => {
+          const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+          document.documentElement.dataset.theme = next;
+          localStorage.setItem('theme', next);
+          syncLabel(next);
+        });
+      })();
     </script>
   </body>
 </html>

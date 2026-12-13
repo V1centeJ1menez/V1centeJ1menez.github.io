@@ -1,94 +1,60 @@
-import { getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
-
-export interface PhotoItem {
-  id: string;
-  caption: string;
-  date: string;
-  thumbUrl: string;
-  fullUrl: string;
-}
-
-export interface PhotosByYear {
-  year: string;
-  photos: PhotoItem[];
-}
-
-const MESES = [
-  'ene', 'feb', 'mar', 'abr', 'may', 'jun',
-  'jul', 'ago', 'sep', 'oct', 'nov', 'dic',
-];
+import { getImage } from 'astro:assets';
+import type { PhotoGroup, PhotoItem } from '../components/PhotoGallery.astro';
 
 const imageModules = import.meta.glob<{ default: ImageMetadata }>(
-  '../assets/fotos/**/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP}',
+  '/src/assets/fotos/**/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG}',
   { eager: true }
 );
 
-function parseFilename(filename: string): {
-  caption: string;
-  date: string;
-  sortKey: string;
-} {
-  const withoutExt = filename.replace(/\.[^/.]+$/, '');
-  const match = withoutExt.match(/^(\d{4})-(\d{2})-(\d{2})[_-](.+)$/);
-
-  if (match) {
-    const [, year, month, day, rawTitle] = match;
-    const monthLabel = MESES[Number(month) - 1] ?? month;
-
-    return {
-      caption: rawTitle.replace(/[-_]+/g, ' ').trim(),
-      date: `${day} ${monthLabel}`,
-      sortKey: `${year}-${month}-${day}`,
-    };
-  }
-
-  return {
-    caption: withoutExt.replace(/[-_]+/g, ' ').trim(),
-    date: '',
-    sortKey: withoutExt,
-  };
+function parseCaption(filename: string): string {
+  const withoutExt = filename.replace(/\.[^.]+$/, '');
+  const withoutDatePrefix = withoutExt.replace(/^\d{4}-\d{2}(?:-\d{2})?[_-]/, '');
+  return withoutDatePrefix.replace(/[-_]+/g, ' ').trim();
 }
 
-export async function getPhotosByYear(): Promise<PhotosByYear[]> {
-  const entries = Object.entries(imageModules);
-  console.log(`[fotos] Imágenes detectadas: ${entries.length}`);
+export async function getPhotosByYear(): Promise<PhotoGroup[]> {
+  const byYear = new Map<string, { sortKey: string; item: PhotoItem }[]>();
 
-  const groups = new Map<string, { sortKey: string; item: PhotoItem }[]>();
+  for (const [path, mod] of Object.entries(imageModules)) {
+    const match = path.match(/\/fotos\/(\d{4})\/([^/]+)$/);
+    if (!match) continue;
 
-  for (const [filePath, mod] of entries) {
-    // Si está en .../fotos/2026/foto.jpeg toma "2026"; si está suelta en .../fotos/foto.jpeg usa "2026"
-    const withYear = filePath.match(/\/fotos\/([^/]+)\/([^/]+)$/);
-    const withoutYear = filePath.match(/\/fotos\/([^/]+)$/);
+    const [, year, filename] = match;
+    const original = mod.default;
 
-    const year = withYear ? withYear[1] : '2026';
-    const filename = withYear ? withYear[2] : withoutYear?.[1];
-    if (!filename) continue;
+    const [thumb, full] = await Promise.all([
+      getImage({
+        src: original,
+        width: Math.min(600, original.width),
+        format: 'webp',
+      }),
+      getImage({
+        src: original,
+        width: Math.min(1800, original.width),
+        format: 'webp',
+      }),
+    ]);
 
-    const { caption, date, sortKey } = parseFilename(filename);
-
-    const thumb = await getImage({ src: mod.default, width: 800, format: 'webp' });
-    const full = await getImage({ src: mod.default, width: 1600, format: 'webp' });
-
-    const list = groups.get(year) ?? [];
+    const list = byYear.get(year) ?? [];
     list.push({
-      sortKey,
+      sortKey: filename.toLowerCase(),
       item: {
-        id: filePath,
-        caption,
-        date,
-        thumbUrl: thumb.src,
-        fullUrl: full.src,
+        thumbSrc: thumb.src,
+        fullSrc: full.src,
+        caption: parseCaption(filename),
+        width: thumb.attributes.width,
+        height: thumb.attributes.height,
       },
     });
-    groups.set(year, list);
+    byYear.set(year, list);
   }
 
-  return Array.from(groups.entries())
-    .sort(([yearA], [yearB]) => Number(yearB) - Number(yearA))
-    .map(([year, items]) => ({
+  return Array.from(byYear.entries())
+    .sort(([a], [b]) => Number(b) - Number(a))
+    .map(([year, entries]) => ({
       year,
-      photos: items
+      photos: entries
         .sort((a, b) => b.sortKey.localeCompare(a.sortKey))
         .map((e) => e.item),
     }));

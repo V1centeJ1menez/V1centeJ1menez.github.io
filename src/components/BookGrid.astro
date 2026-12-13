@@ -1,0 +1,46 @@
+---
+import type { BookItem } from '../data/libros';
+
+interface Props {
+  year: string;
+  items: BookItem[];
+}
+
+const { year, items } = Astro.props;
+---
+
+<section class="books-block">
+  <h2>{year}</h2>
+
+  <div class="books-grid">
+    {
+      items.map((book) => (
+        <figure class="book-card">
+          <a
+            href={book.url}
+            target="_blank"
+            rel="noreferrer"
+            class="book-link"
+          >
+            <div class="book-cover">
+              {book.coverUrl ? (
+                <img
+                  src={book.coverUrl}
+                  alt={`Portada de ${book.title}`}
+                  loading="lazy"
+                />
+              ) : (
+                <span class="book-placeholder mono">{book.title}</span>
+              )}
+            </div>
+
+            <figcaption class="book-meta">
+              <span class="book-title">{book.title}</span>
+              {book.author && <span class="book-author">{book.author}</span>}
+            </figcaption>
+          </a>
+        </figure>
+      ))
+    }
+  </div>
+</section>
