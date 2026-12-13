@@ -2,13 +2,13 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ArticleCard from '../components/ArticleCard.astro';
-import { ARTICLE_TAGS } from '../data/articulos';
-
+import { getArticleTags } from '../data/articulos';
 
 const allPosts = await getCollection('articulos', ({ data }) => !data.draft);
 const sortedPosts = allPosts.sort(
   (a, b) => b.data.date.getTime() - a.data.date.getTime()
 );
+const tags = getArticleTags(sortedPosts);
 ---
 
 <BaseLayout title="artículos · v1cente.j1menez">
@@ -23,7 +23,7 @@ const sortedPosts = allPosts.sort(
       todo
     </button>
     {
-      ARTICLE_TAGS.map((tag) => (
+      tags.map((tag) => (
         <button type="button" class="tag-filter-btn" data-filter={tag}>
           {tag}
         </button>

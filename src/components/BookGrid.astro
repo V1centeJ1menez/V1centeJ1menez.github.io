@@ -27,7 +27,10 @@ const { year, items } = Astro.props;
                 <img
                   src={book.coverUrl}
                   alt={`Portada de ${book.title}`}
+                  width="320"
+                  height="480"
                   loading="lazy"
+                  decoding="async"
                 />
               ) : (
                 <span class="book-placeholder mono">{book.title}</span>

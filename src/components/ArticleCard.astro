@@ -1,6 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import { formatArticleDate, TAG_COLORS } from '../data/articulos';
+import { formatArticleDate, getTagColor } from '../data/articulos';
 
 interface Props {
   post: CollectionEntry<'articulos'>;
@@ -8,9 +8,10 @@ interface Props {
 
 const { post } = Astro.props;
 const { title, date, excerpt, tag } = post.data;
+const normalizedTag = tag.trim().toLowerCase();
 ---
 
-<article class="article-card" data-tag={tag}>
+<article class="article-card" data-tag={normalizedTag}>
   <div class="article-header">
     <a href={`/articulos/${post.id}`} class="article-list-title">
       {title}
@@ -23,7 +24,10 @@ const { title, date, excerpt, tag } = post.data;
   <p class="article-excerpt">{excerpt}</p>
 
   <div class="article-tag mono">
-    <span class="tag-dot" style={`background-color: ${TAG_COLORS[tag]};`}></span>
-    <span>{tag}</span>
+    <span
+      class="tag-dot"
+      style={`background-color: ${getTagColor(normalizedTag)};`}
+    ></span>
+    <span>{normalizedTag}</span>
   </div>
 </article>

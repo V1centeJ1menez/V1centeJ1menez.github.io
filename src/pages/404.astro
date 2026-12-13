@@ -1,0 +1,49 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="404 · v1cente.j1menez">
+  <section class="not-found">
+    <p class="page-note mono">error 404</p>
+    <h1 class="page-title">página no encontrada</h1>
+    <p class="page-lead">
+      El enlace puede estar roto o la entrada cambió de dirección.
+    </p>
+
+    <nav class="not-found-links mono" aria-label="Rutas principales">
+      <a href="/">← inicio</a>
+      <a href="/articulos">artículos</a>
+      <a href="/fotos">fotos</a>
+      <a href="/musica">música</a>
+      <a href="/libros">libros</a>
+    </nav>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    padding: 2rem 0 1rem;
+  }
+
+  .not-found-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.25rem;
+    margin-top: 2rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border-color);
+    font-size: 0.9rem;
+  }
+
+  .not-found-links a {
+    text-decoration: none;
+    opacity: 0.8;
+    transition: opacity 0.15s ease;
+  }
+
+  .not-found-links a:hover {
+    opacity: 1;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+</style>

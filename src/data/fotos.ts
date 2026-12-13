@@ -7,10 +7,19 @@ const imageModules = import.meta.glob<{ default: ImageMetadata }>(
   { eager: true }
 );
 
-function parseCaption(filename: string): string {
+// Opcional: agrega descripciones usando el nombre del archivo sin extensión
+const descripciones: Record<string, string> = {
+  //'albert-y-einstein':
+    //'Ahi tan las nuevas criaturillas',
+};
+
+function getSlug(filename: string): string {
   const withoutExt = filename.replace(/\.[^.]+$/, '');
-  const withoutDatePrefix = withoutExt.replace(/^\d{4}-\d{2}(?:-\d{2})?[_-]/, '');
-  return withoutDatePrefix.replace(/[-_]+/g, ' ').trim();
+  return withoutExt.replace(/^\d{4}-\d{2}(?:-\d{2})?[_-]/, '');
+}
+
+function parseCaption(slug: string): string {
+  return slug.replace(/[-_]+/g, ' ').trim();
 }
 
 export async function getPhotosByYear(): Promise<PhotoGroup[]> {
@@ -21,6 +30,7 @@ export async function getPhotosByYear(): Promise<PhotoGroup[]> {
     if (!match) continue;
 
     const [, year, filename] = match;
+    const slug = getSlug(filename);
     const original = mod.default;
 
     const [thumb, full] = await Promise.all([
@@ -42,7 +52,8 @@ export async function getPhotosByYear(): Promise<PhotoGroup[]> {
       item: {
         thumbSrc: thumb.src,
         fullSrc: full.src,
-        caption: parseCaption(filename),
+        caption: parseCaption(slug),
+        description: descripciones[slug],
         width: thumb.attributes.width,
         height: thumb.attributes.height,
       },

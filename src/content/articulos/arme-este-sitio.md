@@ -20,7 +20,7 @@ Publicar algo antes de que esté listo. Si espero a que algo esté perfecto, no 
 
 - Una portada con demasiadas secciones.
 - Animaciones por todos lados.
-- Un diseño sobre estimulante.
+- Un diseño sobrestimulante.
 
 
 Seguramente cambie todo en un mes. Esa es la idea.

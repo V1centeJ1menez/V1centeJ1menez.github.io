@@ -4,7 +4,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import {
   estimateReadingTime,
   formatArticleDate,
-  TAG_COLORS,
+  getTagColor,
 } from '../../data/articulos';
 
 export async function getStaticPaths() {
@@ -25,10 +25,13 @@ export async function getStaticPaths() {
 const { post, nextPost } = Astro.props;
 const { Content } = await render(post);
 const { title, date, tag } = post.data;
+const normalizedTag = tag.trim().toLowerCase();
 const readingTime = estimateReadingTime(post.body);
 ---
 
-<BaseLayout title={`${title.toLowerCase()} · v1cente.j1menez`}>
+<BaseLayout title={`${title.toLowerCase()} · v1cente.j1menez`}
+description={post.data.excerpt}
+>
   <article class="article-detail">
     <a href="/articulos" class="article-back">← artículos</a>
 
@@ -40,9 +43,9 @@ const readingTime = estimateReadingTime(post.body);
       <span class="article-tag">
         <span
           class="tag-dot"
-          style={`background-color: ${TAG_COLORS[tag]};`}
+          style={`background-color: ${getTagColor(normalizedTag)};`}
         ></span>
-        <span>{tag}</span>
+        <span>{normalizedTag}</span>
       </span>
     </div>
 

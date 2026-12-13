@@ -3,6 +3,7 @@ export interface PhotoItem {
   thumbSrc: string;
   fullSrc: string;
   caption: string;
+  description?: string;
   width?: number;
   height?: number;
 }
@@ -30,6 +31,7 @@ const normalizedGroups = groups.map((group) => ({
       thumb: photo.thumbSrc,
       full: photo.fullSrc,
       caption: photo.caption.toLowerCase(),
+      description: photo.description?.trim() || '',
       width: photo.width,
       height: photo.height,
     };
@@ -89,6 +91,8 @@ const totalPhotos = counter;
       siguiente →
     </button>
   </nav>
+
+  <p class="photo-viewer-desc" id="viewer-desc" hidden></p>
 </div>
 
 <dialog class="photo-fullscreen" id="photo-fullscreen" aria-label="Foto en pantalla completa">
@@ -116,9 +120,16 @@ const totalPhotos = counter;
       </button>
     </div>
 
-    <figure class="fullscreen-stage">
-      <img id="fullscreen-img" src="" alt="" title="Clic para volver" />
-    </figure>
+    <div class="fullscreen-body" id="fullscreen-body">
+      <figure class="fullscreen-stage">
+        <img id="fullscreen-img" src="" alt="" title="Clic para volver" />
+      </figure>
+
+      <aside class="fullscreen-aside" id="fullscreen-aside" hidden>
+        <h3 class="fullscreen-title" id="fullscreen-title"></h3>
+        <p class="fullscreen-desc" id="fullscreen-desc"></p>
+      </aside>
+    </div>
 
     <div class="photo-viewer-nav">
       <button type="button" class="viewer-nav-btn" id="fullscreen-prev">
@@ -147,6 +158,7 @@ const totalPhotos = counter;
               data-year={photo.year}
               data-full={photo.full}
               data-caption={photo.caption}
+              data-description={photo.description}
               aria-label={`Ver ${photo.number}. ${photo.caption}`}
             >
               <img
@@ -174,14 +186,19 @@ const totalPhotos = counter;
     const viewerImg = document.getElementById('viewer-img');
     const viewerCounter = document.getElementById('viewer-counter');
     const viewerCaption = document.getElementById('viewer-caption');
+    const viewerDesc = document.getElementById('viewer-desc');
     const expandBtn = document.getElementById('viewer-expand');
     const closeBtn = document.getElementById('viewer-close');
     const prevBtn = document.getElementById('viewer-prev');
     const nextBtn = document.getElementById('viewer-next');
 
     const fullscreen = document.getElementById('photo-fullscreen');
+    const fullscreenBody = document.getElementById('fullscreen-body');
     const fullscreenImg = document.getElementById('fullscreen-img');
     const fullscreenMeta = document.getElementById('fullscreen-meta');
+    const fullscreenAside = document.getElementById('fullscreen-aside');
+    const fullscreenTitle = document.getElementById('fullscreen-title');
+    const fullscreenDesc = document.getElementById('fullscreen-desc');
     const fullscreenClose = document.getElementById('fullscreen-close');
     const fullscreenPrev = document.getElementById('fullscreen-prev');
     const fullscreenNext = document.getElementById('fullscreen-next');
@@ -208,19 +225,38 @@ const totalPhotos = counter;
       currentIndex = normalized;
       const fullSrc = btn.getAttribute('data-full') || '';
       const caption = btn.getAttribute('data-caption') || '';
+      const description = (btn.getAttribute('data-description') || '').trim();
       const number = btn.getAttribute('data-number') || '';
       const year = btn.getAttribute('data-year') || '';
       const counterText = `${number} / ${totalLabel} · ${year}`;
+      const hasDescription = description.length > 0;
 
+      // Visor en línea
       viewerImg.src = fullSrc;
       viewerImg.alt = caption;
       if (viewerCounter) viewerCounter.textContent = counterText;
       if (viewerCaption) viewerCaption.textContent = caption;
+      if (viewerDesc) {
+        viewerDesc.textContent = description;
+        viewerDesc.hidden = !hasDescription;
+      }
 
+      // Pantalla completa
       if (fullscreenImg && fullscreenMeta) {
         fullscreenImg.src = fullSrc;
         fullscreenImg.alt = caption;
-        fullscreenMeta.textContent = `${counterText} — ${caption}`;
+
+        if (hasDescription && fullscreenBody && fullscreenAside && fullscreenTitle && fullscreenDesc) {
+          fullscreenMeta.textContent = counterText;
+          fullscreenTitle.textContent = caption;
+          fullscreenDesc.textContent = description;
+          fullscreenAside.hidden = false;
+          fullscreenBody.classList.add('has-description');
+        } else {
+          fullscreenMeta.textContent = `${counterText} — ${caption}`;
+          if (fullscreenAside) fullscreenAside.hidden = true;
+          fullscreenBody?.classList.remove('has-description');
+        }
       }
 
       syncActiveCard(normalized);
@@ -231,10 +267,7 @@ const totalPhotos = counter;
       viewer.hidden = false;
 
       if (scrollIntoView) {
-        const rect = viewer.getBoundingClientRect();
-        if (rect.top < 0 || rect.top > window.innerHeight * 0.45) {
-          viewer.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
+        viewer.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     };
 
