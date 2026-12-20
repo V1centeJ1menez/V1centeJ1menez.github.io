@@ -1,5 +1,5 @@
 /* =========================================
-   1. Tokens y Reset
+1. Tokens y Reset
    ========================================= */
 :root {
   --bg: #ffffff;
@@ -11,7 +11,7 @@
   --border-color: #18181b;
   --border-subtle: #d4d4d8;
   --highlight-bg: #ffbe0b;
-  --backdrop-bg: rgba(255, 255, 255, 0.92);
+  --backdrop-bg: rgba(255, 255, 255, 0.94);
   --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
@@ -26,8 +26,9 @@ html[data-theme='dark'] {
   --border-color: #52525b;
   --border-subtle: #3f3f46;
   --highlight-bg: #eab308;
-  --backdrop-bg: rgba(30, 30, 34, 0.92);
+  --backdrop-bg: rgba(30, 30, 34, 0.95);
 }
+
 *,
 *::before,
 *::after {
@@ -35,7 +36,7 @@ html[data-theme='dark'] {
 }
 
 /* =========================================
-   2. Elementos Base y Tipografía
+2. Elementos Base y Tipografía
    ========================================= */
 body {
   margin: 0;
@@ -89,7 +90,7 @@ mark {
 }
 
 /* =========================================
-   3. Layout Principal (Sidebar + Main)
+3. Layout Principal (Sidebar + Main)
    ========================================= */
 .site-wrapper {
   max-width: 54rem; /* 864px */
@@ -111,7 +112,7 @@ main {
 }
 
 /* =========================================
-   4. Componentes Globales (Header, Nav, Footer)
+4. Componentes Globales (Header, Nav, Footer)
    ========================================= */
 .sidebar {
   position: sticky;
@@ -175,7 +176,7 @@ main {
 }
 
 /* =========================================
-   5. Componentes Reutilizables
+5. Componentes Reutilizables
    ========================================= */
 .social-links {
   display: flex;
@@ -184,7 +185,7 @@ main {
 }
 
 /* =========================================
-   6. Sección: Presentación (AboutIntro)
+6. Sección: Presentación (AboutIntro)
    ========================================= */
 .intro-grid {
   display: grid;
@@ -214,7 +215,7 @@ main {
 }
 
 /* =========================================
-   7. Sección: Artículos (Listado, Filtros y Lectura)
+7. Sección: Artículos (Listado, Filtros y Lectura)
    ========================================= */
 .articles-section {
   margin-top: 2.75rem;
@@ -419,7 +420,7 @@ main {
 }
 
 /* =========================================
-   8. Bloques de Información (CV y Proyectos)
+8. Bloques de Información (CV y Proyectos)
    ========================================= */
 .info-block {
   margin-top: 2.25rem;
@@ -465,7 +466,7 @@ main {
 }
 
 /* =========================================
-   9. Sección: Libros (Grilla de Portadas)
+9. Sección: Libros (Grilla de Portadas)
    ========================================= */
 .books-block {
   margin-top: 2.25rem;
@@ -546,19 +547,29 @@ main {
 .book-author {
   color: var(--text-muted);
 }
+
 /* =========================================
-   10. Galería de Fotos (Mosaico + Visor)
+10. Galería de Fotos (Mosaico + Visor sin saltos)
    ========================================= */
-.photo-viewer {
-  margin: 0 0 2.25rem;
-  padding: 1rem 0 1.15rem;
+.photo-viewer-dialog {
+  padding: 0;
+  width: min(94vw, 868px);
+  max-width: none;
+  max-height: 94dvh;
+  background: var(--bg);
+  color: var(--text-main);
+  border: none;
   border-top: 1px solid var(--border-color);
   border-bottom: 1px solid var(--border-color);
-  scroll-margin-top: 1.5rem;
+  overflow-y: auto;
 }
 
-.photo-viewer[hidden] {
-  display: none;
+.photo-viewer-dialog::backdrop {
+  background: var(--backdrop-bg);
+}
+
+.viewer-shell {
+  padding: 1.4rem 1.5rem 1.55rem;
 }
 
 .photo-viewer-head {
@@ -571,6 +582,11 @@ main {
 
 .photo-viewer-meta {
   line-height: 1.45;
+}
+
+.photo-viewer-title {
+  color: var(--text-main);
+  margin-top: 0.1rem;
 }
 
 .photo-viewer-controls {
@@ -611,10 +627,12 @@ main {
 
 .photo-viewer-stage {
   margin: 0;
-  height: 460px;
+  height: min(64dvh, 560px);
   display: flex;
   justify-content: center;
   align-items: center;
+  overflow: hidden;
+  position: relative;
 }
 
 .photo-viewer-stage img {
@@ -625,6 +643,20 @@ main {
   height: auto;
   object-fit: contain;
   cursor: zoom-in;
+  transform-origin: center center;
+  transition: transform 0.18s ease;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.photo-viewer-stage.is-zoomed img {
+  cursor: grab;
+  touch-action: none;
+}
+
+.photo-viewer-stage.is-zoomed.is-dragging img {
+  cursor: grabbing;
+  transition: none;
 }
 
 .photo-viewer-nav {
@@ -651,110 +683,18 @@ main {
 }
 
 .photo-viewer-desc {
-  margin: 1rem 0 0;
-  padding-top: 0.85rem;
-  border-top: 1px solid var(--border-subtle);
-  font-size: 0.94rem;
-  line-height: 1.6;
-  color: var(--text-main);
+  margin: 1.25rem 0 0;
+  padding: 0.2rem 0 0.2rem 0.9rem;
+  border-left: 2px solid var(--border-color);
+  font-size: 0.82rem;
+  line-height: 1.65;
+  color: var(--text-muted);
   max-width: 62ch;
   white-space: pre-line;
 }
 
 .photo-viewer-desc[hidden] {
   display: none;
-}
-
-/* Pantalla completa al ampliar */
-.photo-fullscreen {
-  padding: 0;
-  width: min(95vw, 1140px);
-  max-width: none;
-  max-height: 94dvh;
-  background: var(--bg);
-  color: var(--text-main);
-  border: 1px solid var(--border-color);
-}
-
-.photo-fullscreen::backdrop {
-  background: var(--backdrop-bg);
-}
-
-.fullscreen-shell {
-  padding: 0.9rem 1.25rem 1.15rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.95rem;
-}
-
-.fullscreen-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  padding-bottom: 0.65rem;
-  border-bottom: 1px solid var(--border-color);
-}
-
-.fullscreen-body {
-  display: grid;
-  grid-template-columns: 1fr;
-  align-items: center;
-}
-
-.fullscreen-body.has-description {
-  grid-template-columns: minmax(0, 1fr) 290px;
-  gap: 1.5rem;
-  align-items: stretch;
-}
-
-.fullscreen-stage {
-  margin: 0;
-  height: 74dvh;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.fullscreen-stage img {
-  display: block;
-  max-width: 100%;
-  max-height: 100%;
-  width: auto;
-  height: auto;
-  object-fit: contain;
-  cursor: zoom-out;
-}
-
-.fullscreen-aside {
-  padding-left: 1.35rem;
-  border-left: 1px solid var(--border-subtle);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  overflow-y: auto;
-  max-height: 74dvh;
-}
-
-.fullscreen-aside[hidden] {
-  display: none;
-}
-
-.fullscreen-title {
-  font-size: 1.1rem;
-  font-weight: 500;
-  margin: 0 0 0.75rem;
-  padding-bottom: 0.6rem;
-  border-bottom: 1px solid var(--border-subtle);
-  color: var(--text-main);
-}
-
-.fullscreen-desc {
-  margin: 0;
-  font-size: 0.94rem;
-  line-height: 1.65;
-  color: var(--text-muted);
-  white-space: pre-line;
 }
 
 .photo-block {
@@ -816,7 +756,7 @@ main {
 }
 
 /* =========================================
-   11. Sección: Música (Práctica + Selección)
+11. Sección: Música (Práctica + Selección)
    ========================================= */
 .music-jump {
   display: flex;
@@ -1035,7 +975,7 @@ main {
 }
 
 /* =========================================
-   12. Responsive (Móvil <= 767px)
+12. Responsive (Móvil <= 767px)
    ========================================= */
 @media (max-width: 767px) {
   .site-wrapper {
@@ -1090,25 +1030,16 @@ main {
     gap: 1.35rem 0.95rem;
   }
 
+  .photo-viewer-dialog {
+    width: 94vw;
+  }
+
+  .viewer-shell {
+    padding: 1.1rem 1rem 1.25rem;
+  }
+
   .photo-viewer-stage {
-    height: 300px;
-  }
-
-  .fullscreen-body.has-description {
-    grid-template-columns: 1fr;
-    gap: 1rem;
-  }
-
-  .fullscreen-stage {
-    height: 56dvh;
-  }
-
-  .fullscreen-aside {
-    padding-left: 0;
-    padding-top: 0.85rem;
-    border-left: none;
-    border-top: 1px solid var(--border-subtle);
-    max-height: none;
+    height: 52dvh;
   }
 
   .photo-mosaic {
