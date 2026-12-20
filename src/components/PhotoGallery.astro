@@ -3,6 +3,7 @@ export interface PhotoItem {
   thumbSrc: string;
   fullSrc: string;
   caption: string;
+  date?: string;
   description?: string;
   width?: number;
   height?: number;
@@ -17,7 +18,7 @@ interface Props {
   groups: PhotoGroup[];
 }
 
-const { groups } = Astro.props;
+const { groups }: Props = Astro.props;
 
 let counter = 0;
 const normalizedGroups = groups.map((group) => ({
@@ -28,10 +29,11 @@ const normalizedGroups = groups.map((group) => ({
       index: counter - 1,
       number: String(counter).padStart(2, '0'),
       year: group.year,
+      date: photo.date ?? '',
       thumb: photo.thumbSrc,
       full: photo.fullSrc,
       caption: photo.caption.toLowerCase(),
-      description: photo.description?.trim() || '',
+      description: photo.description ?? '',
       width: photo.width,
       height: photo.height,
     };
@@ -92,10 +94,14 @@ const totalPhotos = counter;
     </button>
   </nav>
 
-  <p class="photo-viewer-desc" id="viewer-desc" hidden></p>
+  <p class="photo-viewer-desc" id="viewer-description" hidden></p>
 </div>
 
-<dialog class="photo-fullscreen" id="photo-fullscreen" aria-label="Foto en pantalla completa">
+<dialog
+  class="photo-fullscreen"
+  id="photo-fullscreen"
+  aria-label="Foto en pantalla completa"
+>
   <div class="fullscreen-shell">
     <div class="fullscreen-head">
       <span class="mono" id="fullscreen-meta"></span>
@@ -127,7 +133,7 @@ const totalPhotos = counter;
 
       <aside class="fullscreen-aside" id="fullscreen-aside" hidden>
         <h3 class="fullscreen-title" id="fullscreen-title"></h3>
-        <p class="fullscreen-desc" id="fullscreen-desc"></p>
+        <p class="fullscreen-desc" id="fullscreen-description"></p>
       </aside>
     </div>
 
@@ -156,22 +162,24 @@ const totalPhotos = counter;
               data-index={photo.index}
               data-number={photo.number}
               data-year={photo.year}
+              data-date={photo.date}
               data-full={photo.full}
               data-caption={photo.caption}
               data-description={photo.description}
-              aria-label={`Ver ${photo.number}. ${photo.caption}`}
+              aria-label={`Ver ${photo.date ? `${photo.date} ` : ''}${photo.caption}`}
             >
               <img
                 src={photo.thumb}
                 alt={photo.caption}
                 width={photo.width}
                 height={photo.height}
-                loading="lazy"
+                loading={photo.index < 6 ? 'eager' : 'lazy'}
+                decoding="async"
               />
             </button>
 
             <figcaption class="photo-caption mono">
-              {photo.number}. {photo.caption}
+              {photo.date ? `${photo.date} ${photo.caption}` : photo.caption}
             </figcaption>
           </figure>
         ))}
@@ -186,7 +194,7 @@ const totalPhotos = counter;
     const viewerImg = document.getElementById('viewer-img');
     const viewerCounter = document.getElementById('viewer-counter');
     const viewerCaption = document.getElementById('viewer-caption');
-    const viewerDesc = document.getElementById('viewer-desc');
+    const viewerDesc = document.getElementById('viewer-description');
     const expandBtn = document.getElementById('viewer-expand');
     const closeBtn = document.getElementById('viewer-close');
     const prevBtn = document.getElementById('viewer-prev');
@@ -198,7 +206,7 @@ const totalPhotos = counter;
     const fullscreenMeta = document.getElementById('fullscreen-meta');
     const fullscreenAside = document.getElementById('fullscreen-aside');
     const fullscreenTitle = document.getElementById('fullscreen-title');
-    const fullscreenDesc = document.getElementById('fullscreen-desc');
+    const fullscreenDesc = document.getElementById('fullscreen-description');
     const fullscreenClose = document.getElementById('fullscreen-close');
     const fullscreenPrev = document.getElementById('fullscreen-prev');
     const fullscreenNext = document.getElementById('fullscreen-next');
@@ -225,38 +233,36 @@ const totalPhotos = counter;
       currentIndex = normalized;
       const fullSrc = btn.getAttribute('data-full') || '';
       const caption = btn.getAttribute('data-caption') || '';
-      const description = (btn.getAttribute('data-description') || '').trim();
+      const description = btn.getAttribute('data-description') || '';
       const number = btn.getAttribute('data-number') || '';
       const year = btn.getAttribute('data-year') || '';
-      const counterText = `${number} / ${totalLabel} · ${year}`;
-      const hasDescription = description.length > 0;
+      const date = btn.getAttribute('data-date') || '';
 
-      // Visor en línea
+      const dateLabel = date ? `${date}/${year}` : year;
+      const counterText = `${dateLabel} · ${number} / ${totalLabel}`;
+      const hasDesc = description.trim().length > 0;
+
       viewerImg.src = fullSrc;
       viewerImg.alt = caption;
       if (viewerCounter) viewerCounter.textContent = counterText;
       if (viewerCaption) viewerCaption.textContent = caption;
+
       if (viewerDesc) {
-        viewerDesc.textContent = description;
-        viewerDesc.hidden = !hasDescription;
+        viewerDesc.hidden = !hasDesc;
+        viewerDesc.textContent = hasDesc ? description : '';
       }
 
-      // Pantalla completa
       if (fullscreenImg && fullscreenMeta) {
         fullscreenImg.src = fullSrc;
         fullscreenImg.alt = caption;
+        fullscreenMeta.textContent = `${counterText} — ${caption}`;
+      }
 
-        if (hasDescription && fullscreenBody && fullscreenAside && fullscreenTitle && fullscreenDesc) {
-          fullscreenMeta.textContent = counterText;
-          fullscreenTitle.textContent = caption;
-          fullscreenDesc.textContent = description;
-          fullscreenAside.hidden = false;
-          fullscreenBody.classList.add('has-description');
-        } else {
-          fullscreenMeta.textContent = `${counterText} — ${caption}`;
-          if (fullscreenAside) fullscreenAside.hidden = true;
-          fullscreenBody?.classList.remove('has-description');
-        }
+      if (fullscreenBody && fullscreenAside && fullscreenTitle && fullscreenDesc) {
+        fullscreenBody.classList.toggle('has-description', hasDesc);
+        fullscreenAside.hidden = !hasDesc;
+        fullscreenTitle.textContent = hasDesc ? caption : '';
+        fullscreenDesc.textContent = hasDesc ? description : '';
       }
 
       syncActiveCard(normalized);
