@@ -308,12 +308,20 @@ const totalPhotos = counter;
     };
 
     const closeViewer = () => {
+      const targetCard = cards[currentIndex];
       const previousTrigger = triggers[currentIndex];
+
       viewer.hidden = true;
       viewerImg.removeAttribute('src');
       currentIndex = -1;
       syncActiveCard(-1);
-      previousTrigger?.focus();
+
+      if (previousTrigger) {
+        previousTrigger.focus({ preventScroll: true });
+      }
+      if (targetCard) {
+        targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
     };
 
     const openFullscreen = () => {
