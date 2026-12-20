@@ -218,6 +218,17 @@ const totalPhotos = counter;
 
     let currentIndex = -1;
     const totalLabel = String(totalPhotos).padStart(2, '0');
+    const preloaded = new Set();
+
+    const preloadFull = (index) => {
+      const normalized = (index + triggers.length) % triggers.length;
+      const src = triggers[normalized]?.getAttribute('data-full');
+      if (!src || preloaded.has(src)) return;
+
+      const img = new Image();
+      img.onload = () => preloaded.add(src);
+      img.src = src;
+    };
 
     const syncActiveCard = (index) => {
       cards.forEach((card, i) => {
@@ -232,6 +243,7 @@ const totalPhotos = counter;
 
       currentIndex = normalized;
       const fullSrc = btn.getAttribute('data-full') || '';
+      const thumbSrc = btn.querySelector('img')?.getAttribute('src') || fullSrc;
       const caption = btn.getAttribute('data-caption') || '';
       const description = btn.getAttribute('data-description') || '';
       const number = btn.getAttribute('data-number') || '';
@@ -242,7 +254,6 @@ const totalPhotos = counter;
       const counterText = `${dateLabel} · ${number} / ${totalLabel}`;
       const hasDesc = description.trim().length > 0;
 
-      viewerImg.src = fullSrc;
       viewerImg.alt = caption;
       if (viewerCounter) viewerCounter.textContent = counterText;
       if (viewerCaption) viewerCaption.textContent = caption;
@@ -253,7 +264,6 @@ const totalPhotos = counter;
       }
 
       if (fullscreenImg && fullscreenMeta) {
-        fullscreenImg.src = fullSrc;
         fullscreenImg.alt = caption;
         fullscreenMeta.textContent = `${counterText} — ${caption}`;
       }
@@ -265,6 +275,26 @@ const totalPhotos = counter;
         fullscreenDesc.textContent = hasDesc ? description : '';
       }
 
+      if (preloaded.has(fullSrc)) {
+        viewerImg.src = fullSrc;
+        if (fullscreenImg) fullscreenImg.src = fullSrc;
+      } else {
+        viewerImg.src = thumbSrc;
+        if (fullscreenImg) fullscreenImg.src = thumbSrc;
+
+        const loader = new Image();
+        loader.onload = () => {
+          preloaded.add(fullSrc);
+          if (currentIndex === normalized) {
+            viewerImg.src = fullSrc;
+            if (fullscreenImg) fullscreenImg.src = fullSrc;
+          }
+        };
+        loader.src = fullSrc;
+      }
+
+      preloadFull(normalized + 1);
+      preloadFull(normalized - 1);
       syncActiveCard(normalized);
     };
 
