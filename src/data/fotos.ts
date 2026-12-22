@@ -8,8 +8,9 @@ import type { PhotoGroup, PhotoItem } from '../components/PhotoGallery.astro';
 // Opcional: notas o historia por foto (usa el nombre del archivo sin extensión ni prefijos)
 const descripciones: Record<string, string> = {
   // 'nombre-foto': 'Historia o notas de la foto en el visor.',
-  'luces': 'Que buena tarde, que buen show, que buen día',
-  'santiago-arriba': 'Bajando el carbón'
+  'luces': 'Que buena tarde, que buen show, que buen día..',
+  'santiago-arriba': 'Bajando el carbón',
+  'el-gordo':'Descansa compañero, te voy a extrañar mucho'
 };
 
 const imageModules = import.meta.glob<{ default: ImageMetadata }>(
