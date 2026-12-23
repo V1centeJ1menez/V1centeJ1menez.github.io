@@ -10,7 +10,7 @@ const descripciones: Record<string, string> = {
   // 'nombre-foto': 'Historia o notas de la foto en el visor.',
   'luces': 'Que buena tarde, que buen show, que buen día..',
   'santiago-arriba': 'Bajando el carbón',
-  'el-gordo':'Descansa compañero, te voy a extrañar mucho'
+  'el-gordo':'Descansa gordito, te voy a extrañar mucho'
 };
 
 const imageModules = import.meta.glob<{ default: ImageMetadata }>(
